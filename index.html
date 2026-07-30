@@ -1,0 +1,673 @@
+<!-- gerado: 2026-07-30T15:12:58.625619 -->
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Dashboard Atenção Fornecedores 2026 – CMPC</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+<style>
+  :root {
+    --verde: #00b09b;
+    --verde-dark: #007a6a;
+    --verde-light: #e0f7f4;
+    --vermelho: #e74c3c;
+    --vermelho-light: #fdecea;
+    --azul: #2563eb;
+    --azul-light: #eff6ff;
+    --laranja: #f59e0b;
+    --laranja-light: #fffbeb;
+    --roxo: #7c3aed;
+    --roxo-light: #f5f3ff;
+    --cinza: #6b7280;
+    --bg: #f0f4f8;
+    --card: #ffffff;
+    --border: #e5e7eb;
+    --text: #111827;
+    --text-muted: #6b7280;
+  }
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  body {
+    font-family: 'Inter', sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    min-height: 100vh;
+  }
+
+  /* ── HEADER ── */
+  .header {
+    background: linear-gradient(135deg, #006f5e 0%, #00b09b 60%, #96e6a1 100%);
+    color: white;
+    padding: 28px 40px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    box-shadow: 0 4px 20px rgba(0,0,0,0.15);
+  }
+  .header-left h1 { font-size: 22px; font-weight: 700; letter-spacing: -0.3px; }
+  .header-left p { font-size: 13px; opacity: 0.85; margin-top: 4px; }
+  .header-badge {
+    background: rgba(255,255,255,0.2);
+    border: 1px solid rgba(255,255,255,0.35);
+    border-radius: 8px;
+    padding: 8px 16px;
+    text-align: right;
+    font-size: 12px;
+  }
+  .header-badge strong { display: block; font-size: 14px; margin-bottom: 2px; }
+
+  /* ── LAYOUT ── */
+  .container { max-width: 1400px; margin: 0 auto; padding: 28px 24px; }
+  .section { margin-bottom: 32px; }
+  .section-title {
+    font-size: 15px; font-weight: 600; color: var(--text);
+    margin-bottom: 16px;
+    display: flex; align-items: center; gap: 8px;
+  }
+  .section-title::before {
+    content: ''; display: block;
+    width: 4px; height: 18px; border-radius: 2px;
+    background: var(--verde);
+  }
+
+  /* ── KPI CARDS ── */
+  .kpi-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+    gap: 16px;
+  }
+  .kpi-card {
+    background: var(--card);
+    border-radius: 12px;
+    padding: 20px;
+    box-shadow: 0 1px 4px rgba(0,0,0,0.08);
+    border-left: 4px solid transparent;
+    transition: transform 0.15s;
+  }
+  .kpi-card:hover { transform: translateY(-2px); }
+  .kpi-card.verde  { border-color: var(--verde); }
+  .kpi-card.azul   { border-color: var(--azul); }
+  .kpi-card.laranja{ border-color: var(--laranja); }
+  .kpi-card.roxo   { border-color: var(--roxo); }
+  .kpi-card.vermelho{ border-color: var(--vermelho); }
+  .kpi-label { font-size: 12px; font-weight: 500; color: var(--text-muted); text-transform: uppercase; letter-spacing: 0.5px; }
+  .kpi-value { font-size: 36px; font-weight: 700; margin: 6px 0 4px; line-height: 1; }
+  .kpi-card.verde  .kpi-value { color: var(--verde-dark); }
+  .kpi-card.azul   .kpi-value { color: var(--azul); }
+  .kpi-card.laranja.kpi-value { color: var(--laranja); }
+  .kpi-card.roxo   .kpi-value { color: var(--roxo); }
+  .kpi-card.vermelho.kpi-value { color: var(--vermelho); }
+  .kpi-sub { font-size: 12px; color: var(--text-muted); }
+  .kpi-badge {
+    display: inline-block; margin-top: 8px;
+    padding: 2px 8px; border-radius: 12px; font-size: 11px; font-weight: 600;
+  }
+  .badge-verde { background: var(--verde-light); color: var(--verde-dark); }
+  .badge-vermelho { background: var(--vermelho-light); color: #c0392b; }
+
+  /* ── CHARTS GRID ── */
+  .charts-row { display: grid; grid-template-columns: 2fr 1fr; gap: 20px; }
+  .chart-card {
+    background: var(--card);
+    border-radius: 12px;
+    padding: 24px;
+    box-shadow: 0 1px 4px rgba(0,0,0,0.08);
+  }
+  .chart-title {
+    font-size: 14px; font-weight: 600; margin-bottom: 16px;
+    display: flex; align-items: center; justify-content: space-between;
+  }
+  .chart-container { position: relative; }
+
+  /* ── SLA SECTION ── */
+  .sla-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; }
+  .sla-summary {
+    display: flex; gap: 12px; margin-bottom: 20px;
+  }
+  .sla-pill {
+    flex: 1; border-radius: 10px; padding: 16px; text-align: center;
+  }
+  .sla-pill.ok  { background: var(--verde-light); }
+  .sla-pill.nok { background: var(--vermelho-light); }
+  .sla-pill-value { font-size: 32px; font-weight: 700; }
+  .sla-pill.ok  .sla-pill-value { color: var(--verde-dark); }
+  .sla-pill.nok .sla-pill-value { color: var(--vermelho); }
+  .sla-pill-label { font-size: 12px; color: var(--text-muted); margin-top: 4px; }
+
+  /* ── TABLES ── */
+  .table-card {
+    background: var(--card);
+    border-radius: 12px;
+    box-shadow: 0 1px 4px rgba(0,0,0,0.08);
+    overflow: hidden;
+  }
+  .table-card-header {
+    padding: 16px 20px;
+    border-bottom: 1px solid var(--border);
+    display: flex; align-items: center; justify-content: space-between;
+  }
+  .table-card-title { font-size: 14px; font-weight: 600; }
+  .table-count {
+    background: var(--bg); border-radius: 20px;
+    padding: 3px 12px; font-size: 12px; font-weight: 600; color: var(--cinza);
+  }
+  table { width: 100%; border-collapse: collapse; font-size: 13px; }
+  thead th {
+    background: #f9fafb; padding: 10px 16px;
+    text-align: left; font-size: 11px; font-weight: 600;
+    color: var(--text-muted); text-transform: uppercase; letter-spacing: 0.4px;
+    border-bottom: 1px solid var(--border);
+  }
+  tbody tr { border-bottom: 1px solid var(--border); transition: background 0.1s; }
+  tbody tr:last-child { border-bottom: none; }
+  tbody tr:hover { background: #f9fafb; }
+  tbody td { padding: 11px 16px; }
+
+  /* ── BADGES ── */
+  .tipo-badge {
+    display: inline-flex; align-items: center; gap: 5px;
+    padding: 3px 10px; border-radius: 12px; font-size: 11px; font-weight: 600;
+  }
+  .tipo-cmpc      { background: #e0f7f4; color: #007a6a; }
+  .tipo-accenture { background: #f5f3ff; color: #5b21b6; }
+  .tipo-outro     { background: #f3f4f6; color: #6b7280; }
+
+  /* ── DIAS BADGE ── */
+  .dias-badge {
+    display: inline-block; padding: 2px 10px;
+    border-radius: 10px; font-size: 12px; font-weight: 600;
+    min-width: 50px; text-align: center;
+  }
+  .dias-ok      { background: var(--verde-light); color: var(--verde-dark); }
+  .dias-warn    { background: var(--laranja-light); color: #b45309; }
+  .dias-alert   { background: var(--vermelho-light); color: #c0392b; }
+
+  /* ── ALERTA COMPRADOR ── */
+  .comprador-header {
+    background: linear-gradient(135deg, #fff3cd, #ffe082);
+    border: 1px solid #ffc107;
+    border-radius: 10px; padding: 12px 20px; margin-bottom: 16px;
+    display: flex; align-items: center; gap: 10px;
+    font-size: 13px; font-weight: 500;
+  }
+  .comprador-header .icon { font-size: 20px; }
+
+  /* ── FOOTER ── */
+  .footer {
+    text-align: center; padding: 20px;
+    font-size: 12px; color: var(--text-muted);
+    border-top: 1px solid var(--border); margin-top: 12px;
+  }
+
+  @media (max-width: 900px) {
+    .charts-row, .sla-grid { grid-template-columns: 1fr; }
+    .header { flex-direction: column; gap: 12px; text-align: center; }
+    .kpi-grid { grid-template-columns: repeat(2, 1fr); }
+  }
+</style>
+</head>
+<body>
+
+<!-- HEADER -->
+<div class="header">
+  <div class="header-left">
+    <h1>🌿 Dashboard Atenção Fornecedores — 2026</h1>
+    <p>CMPC Celulose Riograndense Brasil · Gestão de Consultas a Fornecedores</p>
+  </div>
+  <div class="header-badge">
+    <strong id="kpi-hoje">—</strong>
+    Última atualização
+  </div>
+</div>
+
+<div class="container">
+
+  <!-- ── KPIs ── -->
+  <div class="section">
+    <div class="section-title">Visão Geral 2026</div>
+    <div class="kpi-grid">
+      <div class="kpi-card verde">
+        <div class="kpi-label">Total de Solicitações</div>
+        <div class="kpi-value" id="kpi-total">—</div>
+        <div class="kpi-sub">Todas as consultas recebidas em 2026</div>
+      </div>
+      <div class="kpi-card azul">
+        <div class="kpi-label">Finalizadas (SI)</div>
+        <div class="kpi-value" id="kpi-si">—</div>
+        <div class="kpi-sub"><span id="kpi-pct-si">—</span>% do total</div>
+      </div>
+      <div class="kpi-card laranja">
+        <div class="kpi-label">Em Processo (Parcial)</div>
+        <div class="kpi-value" id="kpi-parcial" style="color:#d97706">—</div>
+        <div class="kpi-sub"><span id="kpi-pct-parcial">—</span>% do total</div>
+      </div>
+      <div class="kpi-card verde">
+        <div class="kpi-label">% Dentro do SLA (SI)</div>
+        <div class="kpi-value" id="kpi-sla">—</div>
+        <div class="kpi-sub">SLA: resposta em até <strong>5 dias</strong></div>
+        <span class="kpi-badge" id="kpi-sla-badge">—</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- ── GRÁFICO MENSAL ── -->
+  <div class="section">
+    <div class="section-title">Evolução Mensal — Quantidade de Mandas Recebidas</div>
+    <div class="charts-row">
+      <div class="chart-card">
+        <div class="chart-title">
+          Solicitações por Mês — SI vs Em Processo
+          <span style="font-size:11px;color:var(--text-muted);font-weight:400">2026</span>
+        </div>
+        <div class="chart-container" style="height:260px">
+          <canvas id="chartMensal"></canvas>
+        </div>
+      </div>
+      <div class="chart-card">
+        <div class="chart-title">Distribuição por Status</div>
+        <div class="chart-container" style="height:260px">
+          <canvas id="chartStatus"></canvas>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ── SLA (SI) ── -->
+  <div class="section">
+    <div class="section-title">Análise de SLA — Casos Finalizados (SI) · Prazo: 5 dias</div>
+
+    <!-- Linha 1: totais gerais + donut -->
+    <div class="sla-grid" style="margin-bottom:20px">
+      <div class="chart-card">
+        <div class="chart-title">SLA Geral Acumulado 2026</div>
+        <div class="sla-summary">
+          <div class="sla-pill ok">
+            <div class="sla-pill-value" id="sla-ok-val">—</div>
+            <div class="sla-pill-label">✅ Dentro do SLA<br>(≤ 5 dias)</div>
+          </div>
+          <div class="sla-pill nok">
+            <div class="sla-pill-value" id="sla-nok-val">—</div>
+            <div class="sla-pill-label">❌ Fora do SLA<br>(> 5 dias)</div>
+          </div>
+        </div>
+        <div class="chart-container" style="height:180px">
+          <canvas id="chartSlaDonut"></canvas>
+        </div>
+      </div>
+      <div class="chart-card">
+        <div class="chart-title">Distribuição por Faixa de Dias (Acumulado)</div>
+        <div class="chart-container" style="height:260px">
+          <canvas id="chartSlaBarra"></canvas>
+        </div>
+      </div>
+    </div>
+
+    <!-- Linha 2: SLA por mês -->
+    <div class="chart-card">
+      <div class="chart-title">
+        SLA por Mês — Dentro vs Fora do Prazo
+        <span style="font-size:11px;color:var(--text-muted);font-weight:400">
+          linha = % dentro do SLA | barras = quantidades
+        </span>
+      </div>
+      <div class="chart-container" style="height:300px">
+        <canvas id="chartSlaMensal"></canvas>
+      </div>
+      <!-- Tabela resumo mensal -->
+      <div style="overflow-x:auto;margin-top:16px">
+        <table>
+          <thead>
+            <tr>
+              <th>Mês</th>
+              <th style="text-align:center;color:#00b09b">✅ Dentro SLA</th>
+              <th style="text-align:center;color:#e74c3c">❌ Fora SLA</th>
+              <th style="text-align:center">Total SI</th>
+              <th style="text-align:center">% Dentro do SLA</th>
+            </tr>
+          </thead>
+          <tbody id="tbody-sla-mensal"></tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+
+  <!-- ── PARCIAL POR ÁREA ── -->
+  <div class="section">
+    <div class="section-title">Casos em Processo (Parcial) — Por Área Derivada</div>
+    <div class="table-card">
+      <div class="table-card-header">
+        <span class="table-card-title">Solicitações Abertas por Área</span>
+        <span class="table-count" id="parcial-count">—</span>
+      </div>
+      <div style="overflow-x:auto">
+        <table>
+          <thead>
+            <tr>
+              <th>#</th>
+              <th>Área Derivada</th>
+              <th style="text-align:center">Qtd. Solicitações</th>
+              <th style="text-align:center">Dias Médios na Área</th>
+              <th style="text-align:center">Caso Mais Antigo</th>
+            </tr>
+          </thead>
+          <tbody id="tbody-areas"></tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+
+  <!-- ── QUADRO COMPRADOR ── -->
+  <div class="section">
+    <div class="section-title">Quadro de Comprador — Principal Ofensor de Retorno</div>
+    <div class="comprador-header">
+      <span class="icon">⚠️</span>
+      <div>
+        <strong>Área de Compras</strong> — maior volume de casos sem retorno.
+        Solicitações derivadas ao comprador aguardando resposta.
+        <span style="margin-left:12px;padding:2px 10px;background:rgba(0,176,155,0.15);border-radius:8px;font-size:12px;">
+          CMPC: <strong id="badge-cmpc">—</strong>
+        </span>
+        <span style="margin-left:6px;padding:2px 10px;background:rgba(124,58,237,0.12);border-radius:8px;font-size:12px;">
+          Accenture: <strong id="badge-accenture">—</strong>
+        </span>
+      </div>
+    </div>
+    <div class="table-card">
+      <div class="table-card-header">
+        <span class="table-card-title">Compradores com Solicitações Pendentes</span>
+        <span class="table-count" id="comprador-count">—</span>
+      </div>
+      <div style="overflow-x:auto">
+        <table>
+          <thead>
+            <tr>
+              <th>Tipo</th>
+              <th>Comprador</th>
+              <th>E-mail</th>
+              <th style="text-align:center">Qtd. Solicitações</th>
+              <th style="text-align:center">Dias Mais Antigo</th>
+              <th style="text-align:center">Média de Dias</th>
+            </tr>
+          </thead>
+          <tbody id="tbody-compradores"></tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+
+</div><!-- /container -->
+
+<div class="footer">
+  Dashboard Atenção Fornecedores 2026 · CMPC Celulose Riograndense Brasil ·
+  Gerado automaticamente em <span id="footer-data">—</span>
+</div>
+
+<script>
+// ── DADOS ──────────────────────────────────────────────────────────────────
+const DADOS = {"kpis": {"total": 1941, "si": 1822, "parcial": 119, "pct_si": 93.9, "pct_parcial": 6.1, "pct_sla": 98.4, "sla_ok": 1792, "sla_nok": 30, "hoje": "30/07/2026 15:12"}, "grafico_mensal": {"labels": ["Jan", "Fev", "Mar", "Abr", "Mai", "Jun", "Jul"], "si": [201, 195, 440, 286, 225, 296, 179], "parcial": [0, 4, 8, 19, 14, 40, 34], "total": [201, 199, 448, 305, 239, 336, 213]}, "grafico_sla": {"donut": {"labels": ["Dentro do SLA (≤5 dias)", "Fora do SLA (>5 dias)"], "data": [1792, 30], "colors": ["#00b09b", "#e74c3c"]}, "barras": {"labels": ["0 dias", "1 dia", "2 dias", "3 dias", "4 dias", "5 dias", "6-10 dias", "+10 dias"], "data": [1632, 86, 31, 15, 12, 16, 30, 0], "cores": ["#00b09b", "#00b09b", "#00b09b", "#00b09b", "#00b09b", "#00b09b", "#e74c3c", "#e74c3c"]}}, "sla_mensal": {"labels": ["Jan", "Fev", "Mar", "Abr", "Mai", "Jun", "Jul"], "ok": [201, 195, 439, 276, 210, 292, 179], "nok": [0, 0, 1, 10, 15, 4, 0], "pct": [100.0, 100.0, 99.8, 96.5, 93.3, 98.6, 100.0]}, "areas_tabela": [{"area": "Comprador", "count": 65, "media_dias": 62.6, "max_dias": 171}, {"area": "Recex", "count": 19, "media_dias": 72.4, "max_dias": 175}, {"area": "Célula fiscal - MRO", "count": 15, "media_dias": 20.7, "max_dias": 59}, {"area": "Impostos", "count": 10, "media_dias": 45.6, "max_dias": 106}, {"area": "Qualidade", "count": 10, "media_dias": 38.3, "max_dias": 64}], "compradores_tabela": [{"nome": "Vitoria Moraes", "email": "vitoria.moraes@cmpcrs.com.br", "tipo": "CMPC", "count": 4, "max_dias": 150, "media_dias": 122.5}, {"nome": "Jorge Velazquezm", "email": "jorge.velazquezm@cmpc.com", "tipo": "CMPC", "count": 4, "max_dias": 105, "media_dias": 39.0}, {"nome": "Stapia Accenture", "email": "stapia.accenture@cmpc.com", "tipo": "Accenture", "count": 3, "max_dias": 69, "media_dias": 45.0}, {"nome": "Salvador Pino", "email": "salvador.pino@cmpc.com", "tipo": "CMPC", "count": 3, "max_dias": 57, "media_dias": 45.7}, {"nome": "Josiane Dias", "email": "josiane.dias@cmpc.com", "tipo": "CMPC", "count": 2, "max_dias": 171, "media_dias": 108.0}, {"nome": "Yfranco Accenture", "email": "yfranco.accenture@cmpc.com", "tipo": "Accenture", "count": 2, "max_dias": 106, "media_dias": 98.5}, {"nome": "Marina Segabinazzi", "email": "marina.segabinazzi@cmpcrs.com.br", "tipo": "CMPC", "count": 2, "max_dias": 93, "media_dias": 76.0}, {"nome": "Ana Loreto", "email": "ana.loreto@cmpc.com", "tipo": "CMPC", "count": 2, "max_dias": 43, "media_dias": 38.5}, {"nome": "Almir Rodrigues", "email": "almir.rodrigues@cmpc.com", "tipo": "CMPC", "count": 2, "max_dias": 42, "media_dias": 42.0}, {"nome": "Julia Carvalho", "email": "julia.carvalho@cmpc.com", "tipo": "CMPC", "count": 2, "max_dias": 38, "media_dias": 27.0}, {"nome": "Tercero Maria Jose", "email": "tercero.maria.jose@cmpc.com", "tipo": "CMPC", "count": 2, "max_dias": 43, "media_dias": 43.0}, {"nome": "Christian Casanova", "email": "christian.casanova@cmpc.com", "tipo": "CMPC", "count": 2, "max_dias": 35, "media_dias": 22.0}, {"nome": "Vdlcorrea", "email": "vdlcorrea@cmpcrs.com.br", "tipo": "CMPC", "count": 1, "max_dias": 170, "media_dias": 170.0}, {"nome": "Terceiro Jose Leal", "email": "terceiro.jose.leal@cmpcrs.com.br", "tipo": "CMPC", "count": 1, "max_dias": 153, "media_dias": 153.0}, {"nome": "Jose Kern", "email": "jose.kern@cmpc.com", "tipo": "CMPC", "count": 1, "max_dias": 135, "media_dias": 135.0}, {"nome": "Gabriela Agosin", "email": "gabriela.agosin@cmpc.com", "tipo": "CMPC", "count": 1, "max_dias": 125, "media_dias": 125.0}, {"nome": "Lizandra Torres", "email": "lizandra.torres@cmpc.com", "tipo": "CMPC", "count": 1, "max_dias": 111, "media_dias": 111.0}, {"nome": "Simone Roque", "email": "simone.roque@cmpcrs.com.br", "tipo": "CMPC", "count": 1, "max_dias": 106, "media_dias": 106.0}, {"nome": "Evelin Lechner", "email": "evelin.lechner@cmpcrs.com.br", "tipo": "CMPC", "count": 1, "max_dias": 98, "media_dias": 98.0}, {"nome": "Denia Nunes", "email": "denia.nunes@cmpcrs.com.br", "tipo": "CMPC", "count": 1, "max_dias": 98, "media_dias": 98.0}, {"nome": "Andrews Mello", "email": "andrews.mello@cmpc.com", "tipo": "CMPC", "count": 1, "max_dias": 98, "media_dias": 98.0}, {"nome": "Edson Rossa", "email": "edson.rossa@cmpcrs.com.br", "tipo": "CMPC", "count": 1, "max_dias": 93, "media_dias": 93.0}, {"nome": "Alejandro Maray", "email": "alejandro.maray@cmpc.com", "tipo": "CMPC", "count": 1, "max_dias": 93, "media_dias": 93.0}, {"nome": "Erico Daros", "email": "erico.daros@cmpc.com", "tipo": "CMPC", "count": 1, "max_dias": 65, "media_dias": 65.0}, {"nome": "Nalmeida", "email": "nalmeida@cmpc.com", "tipo": "CMPC", "count": 1, "max_dias": 76, "media_dias": 76.0}, {"nome": "Luana Insabralde", "email": "luana.insabralde@cmpcrs.com.br", "tipo": "CMPC", "count": 1, "max_dias": 76, "media_dias": 76.0}, {"nome": "Jackson Rocha", "email": "jackson.rocha@cmpc.com", "tipo": "CMPC", "count": 1, "max_dias": 73, "media_dias": 73.0}, {"nome": "Mmanrique Accenture", "email": "mmanrique.accenture@cmpc.com", "tipo": "Accenture", "count": 1, "max_dias": 63, "media_dias": 63.0}, {"nome": "Alejandro Millan", "email": "alejandro.millan@projetonaturezars.com.br", "tipo": "Outro", "count": 1, "max_dias": 93, "media_dias": 93.0}, {"nome": "Erick Pacheco", "email": "erick.pacheco@cmpc.com", "tipo": "CMPC", "count": 1, "max_dias": 49, "media_dias": 49.0}, {"nome": "Leandro Almendras", "email": "leandro.almendras@cmpc.com", "tipo": "CMPC", "count": 1, "max_dias": 48, "media_dias": 48.0}, {"nome": "Jlusantos", "email": "jlusantos@cmpc.com", "tipo": "CMPC", "count": 1, "max_dias": 45, "media_dias": 45.0}, {"nome": "Marciano Craco", "email": "marciano.craco@cmpc.com", "tipo": "CMPC", "count": 1, "max_dias": 43, "media_dias": 43.0}, {"nome": "Jader Macedo", "email": "jader.macedo@cmpc.com", "tipo": "CMPC", "count": 1, "max_dias": 43, "media_dias": 43.0}, {"nome": "Jduque Accenture", "email": "jduque.accenture@cmpc.com", "tipo": "Accenture", "count": 1, "max_dias": 38, "media_dias": 38.0}, {"nome": "Gustavo Simon", "email": "gustavo.simon@cmpc.com", "tipo": "CMPC", "count": 1, "max_dias": 31, "media_dias": 31.0}, {"nome": "Jonathan Macarthy", "email": "jonathan.macarthy@cmpcrs.com.br", "tipo": "CMPC", "count": 1, "max_dias": 43, "media_dias": 43.0}, {"nome": "Mmontoya Accenture", "email": "mmontoya.accenture@cmpc.com", "tipo": "Accenture", "count": 1, "max_dias": 29, "media_dias": 29.0}, {"nome": "Jose Namoncura", "email": "jose.namoncura@cmpc.com", "tipo": "CMPC", "count": 1, "max_dias": 23, "media_dias": 23.0}, {"nome": "Jose Eduardo", "email": "jose.eduardo@cmpc.com", "tipo": "CMPC", "count": 1, "max_dias": 22, "media_dias": 22.0}, {"nome": "Hericles Ramos", "email": "hericles.ramos@cmpc.com", "tipo": "CMPC", "count": 1, "max_dias": 20, "media_dias": 20.0}, {"nome": "Vinicius Oliveira", "email": "vinicius.oliveira@cmpc.com", "tipo": "CMPC", "count": 1, "max_dias": 43, "media_dias": 43.0}, {"nome": "Bastian Tapia", "email": "bastian.tapia@cmpc.com", "tipo": "CMPC", "count": 1, "max_dias": 17, "media_dias": 17.0}, {"nome": "Juliano Spiering", "email": "juliano.spiering@cmpc.com", "tipo": "CMPC", "count": 1, "max_dias": 9, "media_dias": 9.0}, {"nome": "Luciano Junior", "email": "luciano.junior@cmpc.com", "tipo": "CMPC", "count": 1, "max_dias": 9, "media_dias": 9.0}, {"nome": "Rafael Augusto", "email": "rafael.augusto@cmpcrs.com.br", "tipo": "CMPC", "count": 1, "max_dias": 3, "media_dias": 3.0}, {"nome": "Crios Externo", "email": "crios.externo@cmpc.com", "tipo": "CMPC", "count": 1, "max_dias": 2, "media_dias": 2.0}], "totais_comprador": {"cmpc": 56, "accenture": 8}};
+
+// ── HELPERS ────────────────────────────────────────────────────────────────
+function diasBadge(dias) {
+  const cls = dias <= 10 ? 'dias-ok' : dias <= 30 ? 'dias-warn' : 'dias-alert';
+  return `<span class="dias-badge ${cls}">${dias}d</span>`;
+}
+
+function tipoBadge(tipo) {
+  if (tipo === 'CMPC')      return '<span class="tipo-badge tipo-cmpc">🌿 CMPC</span>';
+  if (tipo === 'Accenture') return '<span class="tipo-badge tipo-accenture">🔷 Accenture</span>';
+  return '<span class="tipo-badge tipo-outro">— Outro</span>';
+}
+
+// ── KPIs ────────────────────────────────────────────────────────────────────
+const k = DADOS.kpis;
+document.getElementById('kpi-hoje').textContent = k.hoje;
+document.getElementById('footer-data').textContent = k.hoje;
+document.getElementById('kpi-total').textContent = k.total.toLocaleString('pt-BR');
+document.getElementById('kpi-si').textContent = k.si.toLocaleString('pt-BR');
+document.getElementById('kpi-pct-si').textContent = k.pct_si;
+document.getElementById('kpi-parcial').textContent = k.parcial.toLocaleString('pt-BR');
+document.getElementById('kpi-pct-parcial').textContent = k.pct_parcial;
+document.getElementById('kpi-sla').textContent = k.pct_sla + '%';
+document.getElementById('sla-ok-val').textContent = k.sla_ok.toLocaleString('pt-BR');
+document.getElementById('sla-nok-val').textContent = k.sla_nok.toLocaleString('pt-BR');
+
+const badge = document.getElementById('kpi-sla-badge');
+badge.textContent = k.pct_sla >= 80 ? '✅ Meta atingida' : '⚠️ Abaixo da meta';
+badge.className = 'kpi-badge ' + (k.pct_sla >= 80 ? 'badge-verde' : 'badge-vermelho');
+
+// ── GRÁFICO MENSAL ──────────────────────────────────────────────────────────
+new Chart(document.getElementById('chartMensal'), {
+  type: 'bar',
+  data: {
+    labels: DADOS.grafico_mensal.labels,
+    datasets: [
+      {
+        label: 'Finalizadas (SI)',
+        data: DADOS.grafico_mensal.si,
+        backgroundColor: '#00b09b',
+        borderRadius: 5, borderSkipped: false,
+      },
+      {
+        label: 'Em Processo (Parcial)',
+        data: DADOS.grafico_mensal.parcial,
+        backgroundColor: '#f59e0b',
+        borderRadius: 5, borderSkipped: false,
+      }
+    ]
+  },
+  options: {
+    responsive: true, maintainAspectRatio: false,
+    plugins: { legend: { position: 'top', labels: { font: { size: 12 } } } },
+    scales: {
+      x: { grid: { display: false }, stacked: false },
+      y: { grid: { color: '#f3f4f6' }, beginAtZero: true,
+           ticks: { precision: 0 } }
+    }
+  }
+});
+
+// ── GRÁFICO STATUS PIZZA ────────────────────────────────────────────────────
+new Chart(document.getElementById('chartStatus'), {
+  type: 'doughnut',
+  data: {
+    labels: ['Finalizadas (SI)', 'Em Processo (Parcial)'],
+    datasets: [{ data: [k.si, k.parcial],
+      backgroundColor: ['#00b09b', '#f59e0b'],
+      borderWidth: 3, borderColor: '#fff', hoverOffset: 6 }]
+  },
+  options: {
+    responsive: true, maintainAspectRatio: false,
+    cutout: '65%',
+    plugins: {
+      legend: { position: 'bottom', labels: { font: { size: 12 }, padding: 16 } },
+      tooltip: { callbacks: {
+        label: ctx => ` ${ctx.label}: ${ctx.parsed.toLocaleString('pt-BR')}`
+      } }
+    }
+  }
+});
+
+// ── GRÁFICO SLA DONUT ───────────────────────────────────────────────────────
+new Chart(document.getElementById('chartSlaDonut'), {
+  type: 'doughnut',
+  data: {
+    labels: DADOS.grafico_sla.donut.labels,
+    datasets: [{ data: DADOS.grafico_sla.donut.data,
+      backgroundColor: DADOS.grafico_sla.donut.colors,
+      borderWidth: 3, borderColor: '#fff', hoverOffset: 6 }]
+  },
+  options: {
+    responsive: true, maintainAspectRatio: false,
+    cutout: '60%',
+    plugins: {
+      legend: { position: 'bottom', labels: { font: { size: 11 }, padding: 12 } },
+      tooltip: { callbacks: {
+        label: ctx => ` ${ctx.label}: ${ctx.parsed.toLocaleString('pt-BR')}`
+      } }
+    }
+  }
+});
+
+// ── GRÁFICO SLA BARRAS ──────────────────────────────────────────────────────
+new Chart(document.getElementById('chartSlaBarra'), {
+  type: 'bar',
+  data: {
+    labels: DADOS.grafico_sla.barras.labels,
+    datasets: [{
+      label: 'Qtd. Respostas',
+      data: DADOS.grafico_sla.barras.data,
+      backgroundColor: DADOS.grafico_sla.barras.cores,
+      borderRadius: 5, borderSkipped: false,
+    }]
+  },
+  options: {
+    responsive: true, maintainAspectRatio: false,
+    plugins: {
+      legend: { display: false },
+      tooltip: { callbacks: {
+        label: ctx => ` ${ctx.parsed.y.toLocaleString('pt-BR')} respostas`
+      } }
+    },
+    scales: {
+      x: { grid: { display: false } },
+      y: { grid: { color: '#f3f4f6' }, beginAtZero: true, ticks: { precision: 0 } }
+    }
+  }
+});
+
+// ── GRÁFICO SLA POR MÊS ─────────────────────────────────────────────────────
+const sm = DADOS.sla_mensal;
+new Chart(document.getElementById('chartSlaMensal'), {
+  type: 'bar',
+  data: {
+    labels: sm.labels,
+    datasets: [
+      {
+        label: '✅ Dentro do SLA',
+        data: sm.ok,
+        backgroundColor: '#00b09b',
+        borderRadius: 5, borderSkipped: false,
+        yAxisID: 'yQtd',
+        order: 2,
+      },
+      {
+        label: '❌ Fora do SLA',
+        data: sm.nok,
+        backgroundColor: '#e74c3c',
+        borderRadius: 5, borderSkipped: false,
+        yAxisID: 'yQtd',
+        order: 2,
+      },
+      {
+        label: '% Dentro do SLA',
+        data: sm.pct,
+        type: 'line',
+        borderColor: '#2563eb',
+        backgroundColor: 'rgba(37,99,235,0.08)',
+        pointBackgroundColor: '#2563eb',
+        pointRadius: 5,
+        pointHoverRadius: 7,
+        borderWidth: 2.5,
+        tension: 0.3,
+        fill: true,
+        yAxisID: 'yPct',
+        order: 1,
+      },
+    ]
+  },
+  options: {
+    responsive: true, maintainAspectRatio: false,
+    plugins: {
+      legend: { position: 'top', labels: { font: { size: 12 } } },
+      tooltip: {
+        callbacks: {
+          label: ctx => {
+            if (ctx.dataset.yAxisID === 'yPct')
+              return ` ${ctx.parsed.y}% dentro do SLA`;
+            return ` ${ctx.parsed.y.toLocaleString('pt-BR')} solicitações`;
+          }
+        }
+      }
+    },
+    scales: {
+      x: { grid: { display: false }, stacked: false },
+      yQtd: {
+        position: 'left',
+        beginAtZero: true,
+        grid: { color: '#f3f4f6' },
+        ticks: { precision: 0 },
+        title: { display: true, text: 'Quantidade', font: { size: 11 } },
+      },
+      yPct: {
+        position: 'right',
+        beginAtZero: false,
+        min: 0, max: 100,
+        grid: { display: false },
+        ticks: { callback: v => v + '%' },
+        title: { display: true, text: '% SLA', font: { size: 11 } },
+      },
+    }
+  }
+});
+
+// ── TABELA SLA MENSAL ────────────────────────────────────────────────────────
+const tbSlaMensal = document.getElementById('tbody-sla-mensal');
+sm.labels.forEach((mes, i) => {
+  const ok  = sm.ok[i];
+  const nok = sm.nok[i];
+  const pct = sm.pct[i];
+  const cls = pct >= 95 ? 'dias-ok' : pct >= 80 ? 'dias-warn' : 'dias-alert';
+  tbSlaMensal.insertAdjacentHTML('beforeend', `
+    <tr>
+      <td><strong>${mes}</strong></td>
+      <td style="text-align:center;color:#00897b"><strong>${ok.toLocaleString('pt-BR')}</strong></td>
+      <td style="text-align:center;color:#e53935"><strong>${nok.toLocaleString('pt-BR')}</strong></td>
+      <td style="text-align:center">${(ok+nok).toLocaleString('pt-BR')}</td>
+      <td style="text-align:center">
+        <span class="dias-badge ${cls}">${pct}%</span>
+      </td>
+    </tr>`);
+});
+
+// ── TABELA ÁREAS ────────────────────────────────────────────────────────────
+const areas = DADOS.areas_tabela;
+document.getElementById('parcial-count').textContent =
+  areas.reduce((s, a) => s + a.count, 0) + ' solicitações';
+const tbAreas = document.getElementById('tbody-areas');
+areas.forEach((a, i) => {
+  tbAreas.insertAdjacentHTML('beforeend', `
+    <tr>
+      <td style="color:var(--text-muted);font-size:11px">${String(i+1).padStart(2,'0')}</td>
+      <td><strong>${a.area}</strong></td>
+      <td style="text-align:center">
+        <strong style="font-size:16px">${a.count}</strong>
+      </td>
+      <td style="text-align:center">${diasBadge(a.media_dias)}</td>
+      <td style="text-align:center">${diasBadge(a.max_dias)}</td>
+    </tr>`);
+});
+
+// ── TABELA COMPRADORES ──────────────────────────────────────────────────────
+const compradores = DADOS.compradores_tabela;
+document.getElementById('comprador-count').textContent =
+  compradores.length + ' compradores';
+document.getElementById('badge-cmpc').textContent = DADOS.totais_comprador.cmpc;
+document.getElementById('badge-accenture').textContent = DADOS.totais_comprador.accenture;
+const tbComp = document.getElementById('tbody-compradores');
+compradores.sort((a, b) => b.max_dias - a.max_dias);
+compradores.forEach(c => {
+  tbComp.insertAdjacentHTML('beforeend', `
+    <tr>
+      <td>${tipoBadge(c.tipo)}</td>
+      <td><strong>${c.nome}</strong></td>
+      <td style="color:var(--text-muted);font-size:12px">${c.email}</td>
+      <td style="text-align:center"><strong style="font-size:15px">${c.count}</strong></td>
+      <td style="text-align:center">${diasBadge(c.max_dias)}</td>
+      <td style="text-align:center">${diasBadge(c.media_dias)}</td>
+    </tr>`);
+});
+</script>
+</body>
+</html>
